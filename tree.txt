@@ -1,0 +1,54 @@
+clinical-dentistry-rag/
+│
+├── 📋 Configuration Files
+│   ├── .env.example              # Example environment configuration
+│   ├── .gitignore                # Git ignore patterns
+│   ├── requirements.txt          # Python dependencies (10 packages)
+│   ├── pytest.ini                # Pytest configuration
+│   └── Makefile                  # Convenience commands
+│
+├── 🧠 Core RAG Pipeline (5 modules)
+│   ├── config.py                 # Central configuration & system prompt
+│   ├── pdf_parser.py             # Table-aware PDF parsing with pdfplumber
+│   ├── chunker.py                # Structure-aware chunking (keeps tables intact)
+│   ├── retriever_custom.py       # Custom retrieval (OpenAI embeddings + ChromaDB)
+│   ├── retriever_managed.py      # Managed retrieval (OpenAI Vector Store)
+│   └── generator.py              # Response generation with citations
+│
+├── 🖥️  User Interfaces (4 CLIs + API)
+│   ├── ingest.py                 # CLI: Ingest PDF documents
+│   ├── ask.py                    # CLI: Query the RAG system
+│   ├── eval_rag.py               # CLI: Run 10-query evaluation suite
+│   ├── test_config.py            # CLI: Test configuration & OpenAI connection
+│   └── api_server.py             # FastAPI REST API server (5 endpoints)
+│
+├── 🧪 Testing (3 test modules)
+│   └── tests/
+│       ├── __init__.py           # Test package marker
+│       ├── test_config.py        # Configuration validation tests
+│       ├── test_parser.py        # PDF parser unit tests
+│       └── test_chunker.py       # Chunker unit tests
+│
+├── 📚 Documentation (5 comprehensive guides)
+│   ├── README.md                 # Complete user guide (400+ lines)
+│   ├── QUICKSTART.md             # 5-minute getting started guide
+│   ├── ARCHITECTURE.md           # System architecture & design decisions
+│   ├── PROJECT_SUMMARY.md        # Project overview & statistics
+│   ├── GETTING_STARTED.txt       # Step-by-step setup instructions
+│   └── LICENSE                   # MIT License
+│
+└── 🗂️  Generated at Runtime (not in git)
+    ├── .env                      # Your configuration (create from .env.example)
+    ├── vector_db/                # ChromaDB local storage (custom mode)
+    ├── .vector_store_id          # OpenAI vector store ID (managed mode)
+    └── eval_results.json         # Evaluation output
+
+Key Statistics:
+  • Total Python files: 15
+  • Total lines of code: ~1,819
+  • Core modules: 5
+  • CLI scripts: 5
+  • Test modules: 3
+  • Documentation pages: 5
+  • Dependencies: 10
+  • API endpoints: 5

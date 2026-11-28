@@ -1,0 +1,64 @@
+DENTAL HEALTH KNOWLEDGE BASE
+
+Section 1: Global Economic Impact
+==================================
+
+Dental diseases have a significant global economic impact. According to Listl et al. (2015), 
+the total global economic burden is estimated at US$544 billion per year. This breaks down into:
+- Direct treatment costs: US$356 billion
+- Productivity losses: US$188 billion
+
+Section 2: WHO Sugar Recommendations
+=====================================
+
+The World Health Organization (WHO) recommends limiting free sugar intake for dental caries 
+prevention. The 2015 WHO guidelines state:
+- Recommended: Less than 10% of total daily energy intake from free sugars
+- Optimal: Below 5% of total energy intake provides additional health benefits
+
+Section 3: Periodontitis Staging
+=================================
+
+The 2017 AAP/EFP classification system for periodontitis includes staging criteria:
+
+Stage I: Initial periodontitis
+- Clinical attachment loss (CAL): 1-2 mm
+- Radiographic bone loss: <15%
+- Tooth loss: None due to periodontitis
+
+Stage II: Moderate periodontitis  
+- CAL: 3-4 mm
+- Radiographic bone loss: 15-33% (coronal third)
+- Tooth loss: None due to periodontitis
+
+Stage III: Severe periodontitis
+- CAL: ≥5 mm
+- Radiographic bone loss: Extending to middle third of root
+- Tooth loss: ≤4 teeth lost due to periodontitis
+
+Stage IV: Advanced periodontitis
+- CAL: ≥5 mm
+- Radiographic bone loss: Extending to middle/apical third
+- Tooth loss: ≥5 teeth lost due to periodontitis
+- Additional complexity factors present
+
+Section 4: Fluoride Recommendations
+====================================
+
+Fluoride toothpaste recommendations for children:
+- Under 3 years: Smear (rice-grain) amount of fluoride toothpaste
+- Ages 3-5: Pea-size amount
+- Over 6 years: Regular amount
+
+Professional fluoride for children under 6:
+- Recommended: 2.26% fluoride varnish (5% NaF) 
+- Applied every 3-6 months
+
+Section 5: Treatment Timelines
+===============================
+
+Non-surgical periodontal therapy timeline:
+- Scaling and root planing performed
+- Wait approximately 4 weeks for healing
+- Re-evaluation at 4 weeks to assess treatment effectiveness
+- This allows optimal time for tissue response (ADA 2022)

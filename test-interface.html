@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Dental RAG Interface</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .content {
+            padding: 30px;
+        }
+        .question-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+        .ask-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .ask-btn:hover { opacity: 0.9; }
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f3e5f5;
+            border-left: 4px solid #9c27b0;
+            border-radius: 10px;
+            display: none;
+        }
+        .loading { text-align: center; color: #667eea; }
+        .example-btns button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            color: #667eea;
+            cursor: pointer;
+            text-align: left;
+        }
+        .example-btns button:hover {
+            background: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🦷 Dental RAG Assistant</h1>
+            <p>AI-Powered Dental Knowledge System</p>
+        </div>
+        <div class="content">
+            <h3>Try these questions:</h3>
+            <div class="example-btns">
+                <button onclick="setQuestion('What is the global economic impact of dental diseases?')">What is the global economic impact of dental diseases?</button>
+                <button onclick="setQuestion('What does WHO recommend for sugar intake?')">What does WHO recommend for sugar intake?</button>
+                <button onclick="setQuestion('What fluoride toothpaste amount for a 2 year old?')">What fluoride toothpaste amount for a 2 year old?</button>
+                <button onclick="setQuestion('How long to wait after periodontal therapy?')">How long to wait after periodontal therapy?</button>
+            </div>
+            
+            <h3 style="margin-top: 30px;">Or ask your own:</h3>
+            <input type="text" id="questionInput" class="question-input" placeholder="Type your dental question here...">
+            <button onclick="askQuestion()" class="ask-btn">🚀 Ask Question</button>
+            
+            <div id="result" class="result">
+                <h4>Answer:</h4>
+                <p id="answer"></p>
+            </div>
+            
+            <div id="loading" class="loading" style="display:none;">
+                <p>🤖 Thinking...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function setQuestion(q) {
+            document.getElementById('questionInput').value = q;
+        }
+
+        async function askQuestion() {
+            const question = document.getElementById('questionInput').value.trim();
+            if (!question) {
+                alert('Please enter a question!');
+                return;
+            }
+
+            const resultDiv = document.getElementById('result');
+            const loadingDiv = document.getElementById('loading');
+            const answerP = document.getElementById('answer');
+
+            // Show loading
+            resultDiv.style.display = 'none';
+            loadingDiv.style.display = 'block';
+
+            try {
+                const response = await fetch('http://localhost:5001/api/ask', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ question: question })
+                });
+
+                const data = await response.json();
+                
+                // Show result
+                answerP.textContent = data.answer;
+                resultDiv.style.display = 'block';
+                loadingDiv.style.display = 'none';
+
+            } catch (error) {
+                alert('Error: ' + error.message);
+                loadingDiv.style.display = 'none';
+            }
+        }
+
+        // Allow Enter key to submit
+        document.getElementById('questionInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                askQuestion();
+            }
+        });
+    </script>
+</body>
+</html>

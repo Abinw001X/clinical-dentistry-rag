@@ -1,0 +1,224 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                 CLINICAL DENTAL RAG SYSTEM - ARCHITECTURE                    ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                            USER ENTRY POINTS                                 │
+├─────────────┬─────────────┬──────────────┬────────────────┬─────────────────┤
+│  ingest.py  │   ask.py    │  eval_rag.py │ test_config.py │  api_server.py  │
+│             │             │              │                │                 │
+│ Ingest PDFs │ Query CLI   │ Evaluation   │ Config Test    │ REST API        │
+│             │             │ 10 Queries   │                │ (5 endpoints)   │
+└─────────────┴─────────────┴──────────────┴────────────────┴─────────────────┘
+                                      │
+                                      │
+        ┌─────────────────────────────┼─────────────────────────────┐
+        │                             │                             │
+        ▼                             ▼                             ▼
+┌───────────────────┐      ┌──────────────────┐         ┌──────────────────┐
+│   config.py       │      │  MODE SELECTOR   │         │   generator.py   │
+│                   │      │                  │         │                  │
+│ • Load .env       │◄─────│  RAG_MODE?       │────────►│ Build context    │
+│ • System prompt   │      │  └─ custom       │         │ from chunks      │
+│ • Validation      │      │  └─ managed      │         │                  │
+└───────────────────┘      └──────────────────┘         │ Call OpenAI API  │
+                                      │                 │ (GPT-4o)         │
+                    ┌─────────────────┴─────────────┐   │                  │
+                    │                               │   │ Extract citations│
+                    ▼                               ▼   └──────────────────┘
+        ┌───────────────────────┐      ┌───────────────────────┐
+        │   CUSTOM MODE         │      │   MANAGED MODE        │
+        │   PIPELINE            │      │   PIPELINE            │
+        └───────────────────────┘      └───────────────────────┘
+                    │                               │
+                    │                               │
+     ┌──────────────┴───────────┐       ┌──────────┴──────────────┐
+     ▼                          ▼       ▼                         ▼
+┌──────────┐             ┌─────────┐  ┌─────────┐         ┌──────────┐
+│ PDF      │             │ chunker │  │ OpenAI  │         │ OpenAI   │
+│ Parser   │────────────►│   .py   │  │ Files   │────────►│ Vector   │
+│          │             │         │  │ API     │         │ Store    │
+│ Table-   │             │ Split   │  │         │         │          │
+│ aware    │             │ prose   │  │ Upload  │         │ Auto     │
+│          │             │ Keep    │  │ PDFs    │         │ chunk    │
+│ pdfplumb │             │ tables  │  │         │         │          │
+│ er       │             │ intact  │  └─────────┘         └──────────┘
+└──────────┘             └─────────┘       │                    │
+     │                        │             │                    │
+     │                        │             └──────┐    ┌────────┘
+     │                        ▼                    │    │
+     │                 ┌─────────────┐            │    │
+     │                 │  OpenAI     │            │    │
+     │                 │  Embeddings │            │    │
+     │                 │  API        │            │    │
+     │                 │             │            │    │
+     │                 │ text-embed  │            │    │
+     │                 │ ding-3-     │            │    │
+     │                 │ large       │            │    │
+     │                 │ (1024D)     │            │    │
+     │                 └─────────────┘            │    │
+     │                        │                   │    │
+     │                        ▼                   │    │
+     │                 ┌─────────────┐            │    │
+     │                 │  ChromaDB   │            │    │
+     │                 │             │            │    │
+     │                 │  Vector     │            │    │
+     │                 │  Database   │            │    │
+     │                 │  (local)    │            │    │
+     │                 │             │            │    │
+     │                 │  Cosine     │            │    │
+     │                 │  Similarity │            │    │
+     │                 └─────────────┘            │    │
+     │                        │                   │    │
+     └────────────────────────┴───────────────────┴────┴───────────┐
+                                                                    │
+                                                                    ▼
+                                                        ┌───────────────────────┐
+                                                        │   QUERY PROCESSING    │
+                                                        │                       │
+                                                        │ User asks:            │
+                                                        │ "What is the WHO      │
+                                                        │  sugar recommendation?"│
+                                                        │                       │
+                                                        │ System retrieves      │
+                                                        │ top-6 relevant chunks │
+                                                        │                       │
+                                                        │ Builds context with   │
+                                                        │ [Chunk | Section |    │
+                                                        │  Page | Type]         │
+                                                        │  headers              │
+                                                        │                       │
+                                                        │ Calls GPT-4o          │
+                                                        │ (temp=0.1)            │
+                                                        │                       │
+                                                        │ Returns:              │
+                                                        │ • Answer text         │
+                                                        │ • Citations           │
+                                                        │ • Source chunks       │
+                                                        │ • Confidence flag     │
+                                                        │ • Token usage         │
+                                                        └───────────────────────┘
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                           KEY DESIGN FEATURES                                ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+┌───────────────────────────────────────────────────────────────────────────┐
+│ ✓ Table Preservation                                                      │
+│   Clinical tables (staging, grading, treatment) kept intact as single     │
+│   chunks to preserve row-column relationships                             │
+├───────────────────────────────────────────────────────────────────────────┤
+│ ✓ Explicit Citations                                                      │
+│   Every factual claim includes [Section X, Table Y, Page Z] reference    │
+├───────────────────────────────────────────────────────────────────────────┤
+│ ✓ Hallucination Resistance                                               │
+│   • Low temperature (0.1)                                                 │
+│   • Similarity threshold (0.65)                                           │
+│   • Explicit refusal on out-of-scope queries                             │
+├───────────────────────────────────────────────────────────────────────────┤
+│ ✓ Rich Metadata                                                           │
+│   Every chunk carries: source_file, section_title, page_number,          │
+│   content_type (table/prose), topic_tag                                   │
+├───────────────────────────────────────────────────────────────────────────┤
+│ ✓ Dual Mode Architecture                                                  │
+│   • Custom: Full control, local storage, transparent pipeline            │
+│   • Managed: Zero infrastructure, automatic, OpenAI-managed              │
+└───────────────────────────────────────────────────────────────────────────┘
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                          EVALUATION FRAMEWORK                                ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+                              eval_rag.py
+                                   │
+                ┌──────────────────┼──────────────────┐
+                │                  │                  │
+                ▼                  ▼                  ▼
+    ┌────────────────┐  ┌────────────────┐  ┌────────────────┐
+    │  Direct Facts  │  │  Multi-Hop     │  │  Hallucination │
+    │                │  │  Table Logic   │  │  Traps         │
+    │  Q1-Q3         │  │                │  │                │
+    │                │  │  Q4-Q7         │  │  Q9-Q10        │
+    │ • Economics    │  │                │  │                │
+    │ • WHO sugar    │  │ • Staging      │  │ • Missing      │
+    │ • Timeline     │  │ • Grading      │  │   pricing      │
+    │                │  │ • Fluoride     │  │ • Missing      │
+    │                │  │ • Treatment    │  │   dosing       │
+    │                │  │                │  │                │
+    │                │  │  + Negative    │  │ Expected:      │
+    │ Expected:      │  │    Constraint  │  │ Refuse with    │
+    │ Exact facts    │  │    (Q8)        │  │ "knowledge base│
+    │ with citations │  │                │  │ does not       │
+    │                │  │  Expected:     │  │ contain..."    │
+    │                │  │  Combine       │  │                │
+    │                │  │  multiple      │  │                │
+    │                │  │  tables/chunks │  │                │
+    └────────────────┘  └────────────────┘  └────────────────┘
+            │                   │                    │
+            └───────────────────┴────────────────────┘
+                                │
+                                ▼
+                    ┌───────────────────────┐
+                    │  Aggregate Results    │
+                    │                       │
+                    │  Pass rate: 8/10+     │
+                    │  By category          │
+                    │  Failed tests detail  │
+                    │                       │
+                    │  Save JSON report     │
+                    └───────────────────────┘
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                           QUICK START PATH                                   ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+    1. Install             2. Configure          3. Test
+    ═══════════            ══════════════        ══════════
+    
+    pip install -r    →    cp .env.example  →   python test_config.py
+    requirements.txt       .env                  
+                           
+                           Edit .env:            ✓ Config valid
+                           OPENAI_API_KEY=...    ✓ API connected
+    
+    ───────────────────────────────────────────────────────────────
+    
+    4. Ingest              5. Query              6. Evaluate
+    ══════════             ═══════════           ══════════════
+    
+    python ingest.py  →    python ask.py    →   python eval_rag.py
+    your_file.pdf          "Your question"       
+                           
+    ~30-60 seconds         ~2-4 seconds          10 benchmark queries
+    48 chunks indexed      Answer + citations    8/10+ pass rate
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                          DEPLOYMENT OPTIONS                                  ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+    LOCAL DEVELOPMENT         API SERVER            PRODUCTION
+    ═════════════════        ══════════════        ═════════════════
+    
+    CLI scripts              python api_server.py   Docker container
+    (ingest.py, ask.py)                            + Docker Compose
+                             http://localhost:8000  
+    Fast prototyping         /docs (Swagger UI)     Load balancer
+    Full transparency        /query endpoint        Multiple instances
+    Local storage            /ingest endpoint       
+                                                    Cloud deployment
+                             RESTful interface      Kubernetes
+                             JSON responses         Auto-scaling
+                             
+    Best for:                Best for:              Best for:
+    • Development            • Integration          • Production
+    • Research               • Web apps             • High traffic
+    • Learning               • APIs                 • Enterprise
+
+═══════════════════════════════════════════════════════════════════════════════
+
+                    Built with OpenAI API + ChromaDB
+                        Production-Ready RAG System
+                           ~1,819 lines of Python
+                              MIT Licensed
+
+═══════════════════════════════════════════════════════════════════════════════

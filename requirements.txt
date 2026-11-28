@@ -1,0 +1,18 @@
+# Core RAG dependencies
+python-dotenv>=1.0.0
+pdfplumber>=0.11.0
+chromadb>=0.5.0
+fastapi>=0.109.0
+uvicorn>=0.27.0
+pydantic>=2.5.0
+tiktoken>=0.5.2
+tqdm>=4.66.0
+pytest>=8.0.0
+httpx>=0.26.0
+
+# API Provider Options (choose one or both)
+# Option 1: Google Gemini (FREE - No credit card!)
+google-generativeai>=0.3.0
+
+# Option 2: OpenAI (PAID - Credit card required)
+openai>=1.54.0
